@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "run-when-ready",
+  "version": "0.1.0",
+  "description": "Start Codex when a local file arrives or a command finishes.",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Run When Ready",
+        "shortDescription": "Start Codex when a file arrives or a command finishes.",
+        "longDescription": "Choose what to wait for and what Codex should do next. Run one job in the background, check its status, and find the answer in a local folder.",
+        "category": "Developer Tools",
+        "defaultPrompt": ["Use Run When Ready to start Codex after my local job finishes."]
+      }
+    }
+  },
+  "keywords": ["codex", "local", "automation", "downloads", "builds"]
+}

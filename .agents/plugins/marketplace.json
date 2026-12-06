@@ -1,0 +1,12 @@
+{
+  "name": "run-when-ready-tools",
+  "interface": {"displayName": "Run When Ready"},
+  "plugins": [
+    {
+      "name": "run-when-ready",
+      "source": {"source": "local", "path": "./"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    }
+  ]
+}
