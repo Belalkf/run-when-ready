@@ -8,11 +8,11 @@ A large download or a slow build can finish after you have moved on. Run When Re
 
 You need Python 3.9 or newer on macOS or Linux. A real follow-up also needs a signed-in [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode).
 
-From a copy of this repository, try a dry run. This example starts a short command and shows what happens after it succeeds.
+From a copy of this repository, try the example below. It runs the short Python command. The dry run ends before it starts a Codex session.
 
 ```sh
 tool="$PWD/skills/run-when-ready/scripts/run_when_ready.py"
-demo=$(mktemp -d)
+demo=$(mktemp -d "${TMPDIR:-/tmp}/run-when-ready.XXXXXX")
 printf '%s\n' 'Read the job log and summarize the result.' > "$demo/next.txt"
 
 python3 "$tool" run --cwd "$demo" --job-dir "$demo/job" \
@@ -23,10 +23,10 @@ The tool prints `dry-run` and saves the command output in `command.log`. For a r
 
 ## Use it in Codex
 
-Run these commands from the repository folder to install the local plugin.
+Run these commands to install the plugin from GitHub.
 
 ```sh
-codex plugin marketplace add "$PWD"
+codex plugin marketplace add Belalkf/run-when-ready
 codex plugin add run-when-ready@run-when-ready-tools
 ```
 
@@ -60,6 +60,8 @@ python3 "$tool" cancel "$HOME/verify-report-job"
 `status.json` records the result and the first command’s exit code. `command.log` and `codex.log` show what ran. Check the logs before sharing them, since they can include file paths and details from your work. The tool copies your prompt into the private job folder. The watched file stays separate, and Codex can read it if your prompt asks it to.
 
 The file wait or first command gets four hours by default. The Codex turn gets 30 minutes. Use `--wait-timeout` and `--codex-timeout` to set the limits in seconds. The machine needs to be awake to run Codex. A sleeping machine can continue once it wakes if the time limit has not passed. Jobs do not restart after a reboot.
+
+Report a bug through [GitHub Issues](https://github.com/Belalkf/run-when-ready/issues). Use [private reporting](SECURITY.md) for a security problem.
 
 ## Checks
 
