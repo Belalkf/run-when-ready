@@ -83,4 +83,4 @@ Run `python3 -m unittest discover -s tests`. The tests use a small stand-in for 
 
 ## License
 
-Licensed under [MIT NON-AI](LICENSE). Earlier releases keep their original MIT terms. The [license template](LICENSE-TEMPLATE) keeps its author's notice.
+Licensed under [MIT NON-AI](LICENSE). Earlier releases keep their original MIT terms. The plugin manifest calls the current license `LicenseRef-MIT-NON-AI`. The [license template](LICENSE-TEMPLATE) keeps its author's notice.
