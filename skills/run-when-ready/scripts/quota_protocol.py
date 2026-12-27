@@ -11,6 +11,10 @@ class QuotaError(Exception):
     pass
 
 
+class QuotaUnavailable(QuotaError):
+    pass
+
+
 class Server:
     def __init__(self, binary):
         env = os.environ.copy()
@@ -24,8 +28,11 @@ class Server:
         self.number = 0
 
     def send(self, value):
-        self.process.stdin.write((json.dumps(value) + '\n').encode())
-        self.process.stdin.flush()
+        try:
+            self.process.stdin.write((json.dumps(value) + '\n').encode())
+            self.process.stdin.flush()
+        except (OSError, ValueError) as exc:
+            raise QuotaUnavailable('Codex app-server connection ended.') from exc
 
     def request(self, method, params=None):
         self.number += 1
@@ -34,12 +41,18 @@ class Server:
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
             if b'\n' not in self.buffer:
-                ready, _, _ = select.select([self.process.stdout], [], [], max(0, deadline - time.monotonic()))
+                try:
+                    ready, _, _ = select.select([self.process.stdout], [], [], max(0, deadline - time.monotonic()))
+                except OSError as exc:
+                    raise QuotaUnavailable('Cannot read the Codex connection.') from exc
                 if not ready:
                     break
-                chunk = os.read(self.process.stdout.fileno(), 65536)
+                try:
+                    chunk = os.read(self.process.stdout.fileno(), 65536)
+                except OSError as exc:
+                    raise QuotaUnavailable('Cannot read the Codex connection.') from exc
                 if not chunk:
-                    raise QuotaError('Codex app-server closed its connection.')
+                    raise QuotaUnavailable('Codex app-server closed its connection.')
                 self.buffer += chunk
                 if len(self.buffer) > 1024 * 1024:
                     raise QuotaError('Codex app-server response was too large.')
@@ -51,10 +64,15 @@ class Server:
             if 'method' in message and 'id' in message:
                 raise QuotaError('Codex needs interactive input.')
             if message.get('id') == number:
-                if 'error' in message or not isinstance(message.get('result'), dict):
+                if 'error' in message:
+                    error = message['error']
+                    if not isinstance(error, dict) or error.get('code') in (-32600, -32601, -32602):
+                        raise QuotaError('Codex does not support this account check.')
+                    raise QuotaUnavailable('Codex could not read account status.')
+                if not isinstance(message.get('result'), dict):
                     raise QuotaError('Codex could not read account status.')
                 return message['result']
-        raise QuotaError('Codex did not answer in time.')
+        raise QuotaUnavailable('Codex did not answer in time.')
 
     def close(self):
         try:

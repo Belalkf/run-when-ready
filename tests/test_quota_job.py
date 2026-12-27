@@ -18,6 +18,9 @@ for line in sys.stdin:
         continue
     method = request['method']
     result = {}
+    if method == 'account/rateLimits/read' and os.environ['FAKE_READY'] == 'offline':
+        print(json.dumps({'id': request['id'], 'error': {'code': -32000}}), flush=True)
+        continue
     if method == 'account/read':
         result = {'account': {'type': 'chatgpt'}}
     if method == 'account/rateLimits/read':
@@ -80,10 +83,24 @@ class QuotaJobTests(unittest.TestCase):
         self.assertEqual(json.loads((self.job / 'status.json').read_text())['state'], 'timed-out', self.details())
         self.assertFalse((self.job / 'answer.txt').exists())
 
+    def test_unavailable_connection_waits_until_job_timeout(self):
+        self.env['FAKE_READY'] = 'offline'
+        result = self.invoke('run', '--cwd', self.folder, '--job-dir', self.job,
+                             '--prompt-file', self.prompt, '--wait-timeout', '2', '--dry-run',
+                             '--', 'python3', SCRIPTS / 'wait_for_codex.py')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads((self.job / 'status.json').read_text())['state'], 'timed-out', self.details())
+        self.assertIn('Retrying', (self.job / 'command.log').read_text())
+        self.assertFalse((self.job / 'answer.txt').exists())
+
     def test_cancel_stops_waiting_job(self):
-        result = self.start('no', background=True)
+        result = self.start('offline', background=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         try:
+            end = time.monotonic() + 5
+            while time.monotonic() < end and 'Retrying' not in self.details():
+                time.sleep(.1)
+            self.assertIn('Retrying', self.details())
             result = self.invoke('cancel', self.job)
             self.assertEqual(result.returncode, 0, result.stderr)
             end = time.monotonic() + 8
