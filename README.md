@@ -61,6 +61,20 @@ python3 "$tool" cancel "$HOME/verify-report-job"
 
 The file wait or first command gets four hours by default. The Codex turn gets 30 minutes. Use `--wait-timeout` and `--codex-timeout` to set the limits in seconds. The machine needs to be awake to run Codex. A sleeping machine can continue once it wakes if the time limit has not passed. Jobs do not restart after a reboot.
 
+## Wait for Codex usage
+
+After reaching a usage limit, the included helper can wait for the signed-in ChatGPT account to allow normal included usage. This example waits up to eight hours, checks every minute, and keeps more than 9% of the five-hour allowance and 20% of the weekly allowance. Choose reserves that fit your own task rules.
+
+```sh
+python3 "$tool" run --cwd "$HOME/my-project" --job-dir "$HOME/codex-ready-job" \
+  --prompt-file "$HOME/next-step.txt" --background --wait-timeout 28800 -- \
+  python3 "$(dirname "$tool")/wait_for_codex.py" --five-hour-reserve 9 --weekly-reserve 20
+```
+
+The helper uses the local Codex app-server and starts only after it confirms included usage. It does not buy credits or treat a reset time as proof. It stops if the account changes, a required allowance window is missing, the server cannot confirm usage, or the connection fails. Older Codex versions may not supply the needed fields. Without reserve options it checks permission only. API-key accounts are not supported.
+
+Use `status` and `cancel` as shown above. A job that times out or fails needs a new job folder to retry. Usage can change between the check and the follow-up; if Codex then fails, inspect `codex.log`. The check cannot guarantee what the follow-up will be charged if account settings or usage change. Model-specific limits may also prevent the turn. This does not retry the follow-up or restart after a reboot.
+
 Report a bug through [GitHub Issues](https://github.com/Belalkf/run-when-ready/issues). Use [private reporting](SECURITY.md) for a security problem.
 
 ## Checks
