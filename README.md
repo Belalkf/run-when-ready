@@ -80,3 +80,7 @@ Report a bug through [GitHub Issues](https://github.com/Belalkf/run-when-ready/i
 ## Checks
 
 Run `python3 -m unittest discover -s tests`. The tests use a small stand-in for Codex to check the trigger, logs and cancellation without sending a model request.
+
+## License
+
+Licensed under [MIT NON-AI](LICENSE). Earlier releases keep their original MIT terms. The [license template](LICENSE-TEMPLATE) keeps its author's notice.
