@@ -51,6 +51,10 @@ class QuotaJobTests(unittest.TestCase):
             options.append('--background')
         return self.invoke(*options, '--', 'python3', SCRIPTS / 'wait_for_codex.py')
 
+    def details(self):
+        log = self.job / 'command.log'
+        return (self.job / 'status.json').read_text() + (log.read_text() if log.exists() else '')
+
     def test_ready_starts_only_after_permission(self):
         result = self.start('yes')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -73,7 +77,7 @@ class QuotaJobTests(unittest.TestCase):
                              '--prompt-file', self.prompt, '--wait-timeout', '2', '--dry-run',
                              '--', 'python3', SCRIPTS / 'wait_for_codex.py')
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(json.loads((self.job / 'status.json').read_text())['state'], 'timed-out')
+        self.assertEqual(json.loads((self.job / 'status.json').read_text())['state'], 'timed-out', self.details())
         self.assertFalse((self.job / 'answer.txt').exists())
 
     def test_cancel_stops_waiting_job(self):
@@ -88,7 +92,7 @@ class QuotaJobTests(unittest.TestCase):
                 if status['state'] == 'cancelled':
                     break
                 time.sleep(.1)
-            self.assertEqual(status['state'], 'cancelled')
+            self.assertEqual(status['state'], 'cancelled', self.details())
             self.assertFalse((self.job / 'answer.txt').exists())
             self.assertNotIn('interrupted', self.invoke('status', self.job).stdout)
         finally:
