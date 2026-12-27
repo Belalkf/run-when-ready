@@ -71,7 +71,7 @@ python3 "$tool" run --cwd "$HOME/my-project" --job-dir "$HOME/codex-ready-job" \
   python3 "$(dirname "$tool")/wait_for_codex.py" --five-hour-reserve 9 --weekly-reserve 20
 ```
 
-The helper uses the local Codex app-server and starts only after it confirms included usage. It does not buy credits or treat a reset time as proof. It stops if the account changes, a required allowance window is missing, the server cannot confirm usage, or the connection fails. Older Codex versions may not supply the needed fields. Without reserve options it checks permission only. API-key accounts are not supported.
+The helper uses the local Codex app-server and starts only after it confirms included usage. It does not buy credits or treat a reset time as proof. If the connection or usage check is temporarily unavailable, it closes the server and retries at the next interval until the job times out. It stops if the account changes, a required allowance window is missing, or the server cannot supply a supported status. Older Codex versions may not supply the needed fields. Without reserve options it checks permission only. API-key accounts are not supported.
 
 Use `status` and `cancel` as shown above. A job that times out or fails needs a new job folder to retry. Usage can change between the check and the follow-up; if Codex then fails, inspect `codex.log`. The check cannot guarantee what the follow-up will be charged if account settings or usage change. Model-specific limits may also prevent the turn. This does not retry the follow-up or restart after a reboot.
 
